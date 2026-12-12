@@ -106,7 +106,12 @@ Follow the classroom G.U.I.D.E. workflow in `.kiro/steering/`. Before you write 
 **Done:** Code implemented and all tests pass. Updating audit and guide-state, then staging files for commit.
 **Decision:** Proceeding to Finish stage.
 
-## Finish, 2026-12-12T14:52:40Z
+## Finish, 2026-12-12T14:58:34Z
 **Student said:** (continuing from previous message)
 **Done:** Updated guide-state.md and audit.md. Ready to stage files and check for keys.
 **Decision:** Staging all changes and verifying no API keys are committed.
+
+## Finish, 2026-12-12T14:58:50Z
+**Student said:** (implicit - commit requested)
+**Done:** Committed all changes with message "Module 1: the Gemini call". 8 files changed, 435 insertions.
+**Decision:** Module 1 complete. Working directory clean.
