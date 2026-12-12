@@ -49,4 +49,46 @@ def call_gemini(message_text: str, system_instruction: str) -> dict:
       usage_metadata (prompt_token_count, candidates_token_count, total_token_count);
     - duration: the seconds the call took, including any retries.
     """
-    raise NotImplementedError("Module 1: fill in call_gemini()")
+    # Helper function with retry logic
+    @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=1, max=4))
+    def _make_gemini_call(msg_text: str, sys_instruction: str):
+        """Make the actual API call with retry decorator."""
+        client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+        response = client.models.generate_content(
+            model=MODEL_NAME,
+            contents=msg_text,
+            config=types.GenerateContentConfig(system_instruction=sys_instruction)
+        )
+        return response
+    
+    # Record start time to measure total duration including retries
+    start_time = time.time()
+    
+    try:
+        # Call the helper (which handles retries internally)
+        response = _make_gemini_call(message_text, system_instruction)
+        
+        # Extract reply text (empty string if none)
+        reply = response.text if hasattr(response, 'text') and response.text else ""
+        
+        # Read real token counts from the response's usage_metadata
+        usage = response.usage_metadata
+        usage_metadata = {
+            "input_tokens": usage.prompt_token_count,
+            "output_tokens": usage.candidates_token_count,
+            "total_tokens": usage.total_token_count
+        }
+        
+        # Calculate total duration including any retries
+        duration = time.time() - start_time
+        
+        return {
+            "reply": reply,
+            "usage_metadata": usage_metadata,
+            "duration": duration
+        }
+        
+    except Exception as e:
+        # All retries exhausted - raise our custom error
+        logger.error(f"Gemini call failed after retries: {e}")
+        raise GeminiAPIError("Failed to reach Gemini after 3 attempts")
