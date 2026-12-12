@@ -35,11 +35,14 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
+1. Module 1 : The architecture has a chat page , backend server , handle() function and ai agent tool . Each component is modular so it is easy to test and maintain 
+
 2.
 3.
-4.
-5.
+4.Module 1 :I used the retry mech in gemini_client.py . the system make max 3 attempts and uses expotential backoff . Incase of all all attempts failure , it gives a geminiapierror instead of crashing 
+
+5.Module 1 : The system uses made-up data for testing. API keys are stored securely in env , and the asker is never taken directly from the user's message to prevent identity manipulation.
 6.
-7.
-8.
+7.Module 1 : Gemini gave real response using 44 input tokens and 38 output tokens making a total of 82 tokens.
+ 
+8. Module 1 : I built the project module by module using Kiro . I used git to track changes, tested each implementation and reviewed Kiro's suggestions rather than accepting everything blindly.
