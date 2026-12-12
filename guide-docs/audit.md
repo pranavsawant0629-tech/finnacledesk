@@ -117,3 +117,8 @@ Follow the classroom G.U.I.D.E. workflow in `.kiro/steering/`. Before you write 
 **Student said:** (continuing from previous message)
 **Done:** Updated guide-state.md and audit.md. Ready to stage files and check for keys.
 **Decision:** Staging all changes and verifying no API keys are committed.
+
+## Finish, 2026-12-12T16:51:29Z
+**Student said:** (implicit - commit requested)
+**Done:** Committed all changes with message "Module 2: answers from the handbook". 9 files changed, 675 insertions.
+**Decision:** Module 2 complete. Working directory clean.
