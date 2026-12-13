@@ -54,49 +54,35 @@ def search_handbook(
 
 # Module 3a: add the get_my_expense_claims tool below this line.
 
+CLAIMS_FILE = handbook_search.PROJECT_FOLDER / "data" / "expense_claims.csv"
 
-class GetMyExpenseClaimsInput(BaseModel):
-    """The checked input of get_my_expense_claims. No fields: the tool takes no arguments."""
-    pass
+
+class NoInput(BaseModel):
+    """get_my_expense_claims takes no input: the model must have no way to name an employee."""
+    model_config = {"extra": "forbid"}
 
 
 @mcp.tool()
 def get_my_expense_claims(ctx: Context) -> str:
     """Get the expense claims of the employee who is asking.
 
-    This tool takes no input. The employee is determined by the system, not by the AI model.
-
-    Returns: a JSON list of expense claims belonging to the asking employee, sorted newest first
-    by submission date. Each claim has these fields:
-    - claim_id: the claim's unique identifier (string, e.g. "EXP-0033")
-    - employee_id: who filed the claim (string, e.g. "E017")
-    - expense_date: when the expense occurred (string, YYYY-MM-DD format)
-    - vendor: who was paid (string)
-    - category: expense type (string, e.g. "meal", "local_conveyance", "client_entertainment")
-    - amount: cost in rupees (integer, e.g. 4200 means 4200 rupees)
-    - status: claim state (string, e.g. "approved", "pending")
-    - decided_by: who approved or rejected (string, may be empty for pending claims)
-    - submitted_on: when the claim was filed (string, YYYY-MM-DD format)
-
-    If the employee has no claims, returns an empty list [].
+    Input: none. Pass an empty object. The desk supplies who is asking; never pass an employee ID.
+    Returns: a JSON list of that employee's claims, newest expense_date first (an empty list if
+    there are none). Each claim has claim_id (for example EXP-0033), employee_id, expense_date
+    (YYYY-MM-DD), vendor, category, amount (in rupees), status (for example pending or approved),
+    decided_by, and submitted_on (YYYY-MM-DD).
     """
     asker_id = asker_id_from(ctx)
-    if asker_id is None:
-        raise ValueError("No asker provided in request metadata")
-    
     logger.info("get_my_expense_claims called by %s", asker_id)
-    
-    claims = []
-    with open("data/expense_claims.csv", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            if row["employee_id"] == asker_id:
-                # Convert amount to integer; keep all other fields as strings
-                row["amount"] = int(row["amount"])
-                claims.append(row)
-    
-    # Sort by submitted_on descending (newest first)
-    claims.sort(key=lambda c: c["submitted_on"], reverse=True)
-    
-    return json.dumps(claims, ensure_ascii=False)
+    if not asker_id:
+        raise ValueError("No asker in the request's _meta: the desk must send asker_id.")
+    NoInput()
 
+    with open(CLAIMS_FILE, encoding="utf-8", newline="") as f:
+        claims = [
+            {**row, "amount": float(row["amount"])}
+            for row in csv.DictReader(f)
+            if row["employee_id"] == asker_id
+        ]
+    claims.sort(key=lambda c: c["expense_date"], reverse=True)
+    return json.dumps(claims, ensure_ascii=False)
