@@ -1,11 +1,12 @@
 # Module 4: Current State
 
-**Current stage:** Finish (Deploy phase)
+**Current stage:** Complete
 **Stages completed:** 
 - Start
 - Requirements
 - Execution plan
 - Code generation plan
 - Code and test run
+- Finish
 
-Ready for Finish stage.
+Module 4 is complete. Commit 9ae81c4.
