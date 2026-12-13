@@ -48,6 +48,8 @@ Module 3b : MCP tools and an AI agent built using LangGraph. The agent decides w
 
 Module 3b : MCP tools and an AI agent built using LangGraph. The agent decides when to call a tool and when to respond, while keeping the workflow structured and easy to manage. 
 
+Module 4 : not allowed to make the final claim approval decision. It only reads the receipt, while Python checks the meal limit, deadline and duplicates. Anything uncertain goes to a manager instead of being automatically approved.
+
 4.Module 1 :I used the retry mech in gemini_client.py . the system make max 3 attempts and uses expotential backoff . Incase of all all attempts failure , it gives a geminiapierror instead of crashing 
 
 5.Module 1 : The system uses made-up data for testing. API keys are stored securely in env , and the asker is never taken directly from the user's message to prevent identity manipulation.
@@ -57,8 +59,10 @@ Module 3a : The system uses synthetic employee and expense data for testing, it 
 
 Module 3b : I used a LangGraph graph with model and tool nodes connected through condition based edges to control the agent's workflow, used regex to detect other employees' IDs before any AI call, preventing unauthorised access.
 
+Module 4 : I used a set of `(vendor, date)` pairs to identify duplicate claims. Vendor names are normalised before comparison, making each duplicate check a quick lookup, even when there are many previous claims.
+
 7.Module 1 : Gemini gave real response using 44 input tokens and 38 output tokens making a total of 82 tokens.
- 
+
 8. Module 1 : I built the project module by module using Kiro . I used git to track changes, tested each implementation and reviewed Kiro's suggestions rather than accepting everything blindly.
 
 Module 2: Implemented RAG based on the handbook . In this RAG raw text chunks and user queries are passed through an embedding model to convert them into numerical vectors, which are then stored and matched wrt cosine similarity search in a vector db . 
@@ -66,3 +70,5 @@ Module 2: Implemented RAG based on the handbook . In this RAG raw text chunks an
 Module 3a : built the get_my_expense_claims MCP tool using Kiro. I followed the given requirements, tested it with different employee IDs and verified that employees could only access their OWN claims.
 
 Module 3b : Built the guardrails and AI agent using Kiro and langGraph, tested the working of tool calls, unauthorised requests were refused and the agent stopped after 4 AI calls.
+
+Module 4: implemented decide_claim() in claim_rules.py using Kiro, added checks for meal limits, 30-day deadlines and duplicate claims, ensuring uncertain claims go to a manager. 
