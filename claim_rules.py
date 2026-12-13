@@ -29,4 +29,79 @@ def decide_claim(claim: dict, rules: dict, earlier_claims: list[dict], today: da
       limit known for the grade): anything not clearly fine goes to a person, never to approval.
     Each check is {"rule_id": ..., "name": ..., "checked": "<what was compared>", "passed": True/False}.
     """
-    raise NotImplementedError("Module 4: fill in decide_claim()")
+    # Step 1: Parse and normalize claim data
+    expense_date = date.fromisoformat(claim["expense_date"])
+    normalized_vendor = " ".join(claim["vendor"].split()).lower()
+    
+    # Step 2: Build duplicate detection set
+    earlier_set = set()
+    for earlier in earlier_claims:
+        earlier_vendor_normalized = " ".join(earlier["vendor"].split()).lower()
+        earlier_date = date.fromisoformat(earlier["expense_date"])
+        earlier_set.add((earlier_vendor_normalized, earlier_date))
+    
+    # Step 3: Check FIN-001 (meal limit)
+    grade = claim["grade"]
+    meal_limits = rules["meal_limit"]
+    if grade in meal_limits:
+        limit = meal_limits[grade]
+        fin001_passed = claim["amount"] <= limit
+        fin001_checked = f"₹{claim['amount']:,.2f} against limit ₹{limit:,.2f} for grade {grade}"
+    else:
+        fin001_passed = False
+        fin001_checked = f"grade '{grade}' not found in meal limits"
+    
+    check_001 = {
+        "rule_id": "FIN-001",
+        "name": "Meal limit for grade",
+        "checked": fin001_checked,
+        "passed": fin001_passed
+    }
+    
+    # Step 4: Check FIN-003 (deadline)
+    age_days = (today - expense_date).days
+    max_age = rules["max_age_days"]
+    fin003_passed = age_days <= max_age
+    fin003_checked = f"{age_days} days old (limit: {max_age} days)"
+    
+    check_003 = {
+        "rule_id": "FIN-003",
+        "name": "Expense within deadline",
+        "checked": fin003_checked,
+        "passed": fin003_passed
+    }
+    
+    # Step 5: Check FIN-008 (duplicate)
+    is_duplicate = (normalized_vendor, expense_date) in earlier_set
+    fin008_passed = not is_duplicate
+    fin008_checked = f"vendor '{claim['vendor']}' on {claim['expense_date']}"
+    if is_duplicate:
+        fin008_checked += " (duplicate found)"
+    
+    check_008 = {
+        "rule_id": "FIN-008",
+        "name": "No duplicate claim",
+        "checked": fin008_checked,
+        "passed": fin008_passed
+    }
+    
+    # Step 6: Determine decision and decided_by
+    if not fin008_passed:
+        decision = "refused"
+        decided_by = "FIN-008"
+    elif not fin003_passed:
+        decision = "refused"
+        decided_by = "FIN-003"
+    elif not fin001_passed:
+        decision = "manager_review"
+        decided_by = ""
+    else:
+        decision = "approved"
+        decided_by = "AUTO-001"
+    
+    # Step 7: Return result
+    return {
+        "decision": decision,
+        "decided_by": decided_by,
+        "checks": [check_001, check_003, check_008]
+    }
