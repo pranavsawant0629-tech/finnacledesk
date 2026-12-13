@@ -5,6 +5,7 @@ the tool's name, its description (the docstring) and its inputs (the parameters)
 so write the description for the model: what the tool returns, and in what format.
 """
 
+import csv
 import json
 import logging
 from typing import Annotated
@@ -52,3 +53,50 @@ def search_handbook(
 
 
 # Module 3a: add the get_my_expense_claims tool below this line.
+
+
+class GetMyExpenseClaimsInput(BaseModel):
+    """The checked input of get_my_expense_claims. No fields: the tool takes no arguments."""
+    pass
+
+
+@mcp.tool()
+def get_my_expense_claims(ctx: Context) -> str:
+    """Get the expense claims of the employee who is asking.
+
+    This tool takes no input. The employee is determined by the system, not by the AI model.
+
+    Returns: a JSON list of expense claims belonging to the asking employee, sorted newest first
+    by submission date. Each claim has these fields:
+    - claim_id: the claim's unique identifier (string, e.g. "EXP-0033")
+    - employee_id: who filed the claim (string, e.g. "E017")
+    - expense_date: when the expense occurred (string, YYYY-MM-DD format)
+    - vendor: who was paid (string)
+    - category: expense type (string, e.g. "meal", "local_conveyance", "client_entertainment")
+    - amount: cost in rupees (integer, e.g. 4200 means 4200 rupees)
+    - status: claim state (string, e.g. "approved", "pending")
+    - decided_by: who approved or rejected (string, may be empty for pending claims)
+    - submitted_on: when the claim was filed (string, YYYY-MM-DD format)
+
+    If the employee has no claims, returns an empty list [].
+    """
+    asker_id = asker_id_from(ctx)
+    if asker_id is None:
+        raise ValueError("No asker provided in request metadata")
+    
+    logger.info("get_my_expense_claims called by %s", asker_id)
+    
+    claims = []
+    with open("data/expense_claims.csv", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if row["employee_id"] == asker_id:
+                # Convert amount to integer; keep all other fields as strings
+                row["amount"] = int(row["amount"])
+                claims.append(row)
+    
+    # Sort by submitted_on descending (newest first)
+    claims.sort(key=lambda c: c["submitted_on"], reverse=True)
+    
+    return json.dumps(claims, ensure_ascii=False)
+
