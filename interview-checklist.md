@@ -36,15 +36,23 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1. Module 1 : The architecture has a chat page , backend server , handle() function and ai agent tool . Each component is modular so it is easy to test and maintain 
+Module 3a : Built an MCP server tool without interfering with the resy=t of the architecture . 
 
 2.Module 2 : I use handbook search to retrieve relevant rules and quote their rule IDs in the response. A validation step checks that the quoted IDs exist in the retrieved results and removes fabricated IDs. Evals help measure the accuracy of the responses. 
-3.
+
+3.Module 3a : Tool is not allowed to access another employee's expense claims . it gets the employee id from system metadate (sso as an eg) and not from model itself . Does not take employee ID as an input so the private data is secured . 
+
 4.Module 1 :I used the retry mech in gemini_client.py . the system make max 3 attempts and uses expotential backoff . Incase of all all attempts failure , it gives a geminiapierror instead of crashing 
 
 5.Module 1 : The system uses made-up data for testing. API keys are stored securely in env , and the asker is never taken directly from the user's message to prevent identity manipulation.
+Module 3a : The system uses synthetic employee and expense data for testing, it fetches only the asking employee's claims, keeping private employee information restricted to the correct user.
 
 6. Module 2 : My system uses vector similarity search with top-k retrieval to find relevant handbook rules, sets for fast rule-ID and duplicate checks, and a graph-based agent workflow to control execution. It also uses exponential backoff for API retries and a state machine to manage claim approvals and rejections.
 
 7.Module 1 : Gemini gave real response using 44 input tokens and 38 output tokens making a total of 82 tokens.
  
 8. Module 1 : I built the project module by module using Kiro . I used git to track changes, tested each implementation and reviewed Kiro's suggestions rather than accepting everything blindly.
+
+Module 2: Implemented RAG based on the handbook . In this RAG raw text chunks and user queries are passed through an embedding model to convert them into numerical vectors, which are then stored and matched wrt cosine similarity search in a vector db . 
+
+Module 3a : built the get_my_expense_claims MCP tool using Kiro. I followed the given requirements, tested it with different employee IDs and verified that employees could only access their OWN claims.
