@@ -41,8 +41,11 @@ Module 3a : Built an MCP server tool without interfering with the resy=t of the 
 
 Module 3b : MCP tools and an AI agent built using LangGraph. The agent decides when to call a tool and when to respond, while keeping the workflow structured and easy to manage. 
 
+Module 6 : The system now has evaluation runner and GitHub Actions workflow. The evals run in replay mode, allowing GitHub to test the AI system automatically without making live Gemini API calls.
 
 2.Module 2 : I use handbook search to retrieve relevant rules and quote their rule IDs in the response. A validation step checks that the quoted IDs exist in the retrieved results and removes fabricated IDs. Evals help measure the accuracy of the responses. 
+
+Module 6 : the use of automated evals to check whether the AI gives the expected decisions for different scenarios. Also added normal meal receipt and hidden-instruction receipt cases to ensure correct approval and manager review decisions.
 
 3.Module 3a : Tool is not allowed to access another employee's expense claims . it gets the employee id from system metadate (sso as an eg) and not from model itself . Does not take employee ID as an input so the private data is secured . 
 
@@ -50,9 +53,12 @@ Module 3b : MCP tools and an AI agent built using LangGraph. The agent decides w
 
 Module 5 :  to make unauthorised or repeated claim decisions. Manager approval links are protected using hmac signs, and only the 1st decision is recorded. Any modified or already used link is rejected.
 
-Module 4 : not allowed to make the final claim approval decision. It only reads the receipt, while Python checks the meal limit, deadline and duplicates. Anything uncertain goes to a manager instead of being automatically approved.
+Module 4 : not allowed to make the final claim approval decision. It only reads the receipt, while Python checks the meal limit, deadline and duplicates. Anything uncertain goes to a manager instead of being automatically approved. 
+
 
 4.Module 1 :I used the retry mech in gemini_client.py . the system make max 3 attempts and uses expotential backoff . Incase of all all attempts failure , it gives a geminiapierror instead of crashing 
+
+Module 6 : replay mode, where Gemini's previous responses are stored and reused instead of making live API calls. This means GitHub tests don't depend on API availability or quota limits.
 
 5.Module 1 : The system uses made-up data for testing. API keys are stored securely in env , and the asker is never taken directly from the user's message to prevent identity manipulation.
 Module 3a : The system uses synthetic employee and expense data for testing, it fetches only the asking employee's claims, keeping private employee information restricted to the correct user.
@@ -67,6 +73,10 @@ Module 5 : HMAC-SHA256 to sign approval links and hmac.compare_digest() to secur
 
 7.Module 1 : Gemini gave real response using 44 input tokens and 38 output tokens making a total of 82 tokens.
 
+
+
+Module 6 : One answer costs under $0.001 (under a tenth of a cent) and takes 1.5 to 17 seconds, with most answers in the 3-4 second range. The desk runs on Google's free tier, so the actual cost is zero up to the quota limit. The LangSmith cost would match these figures if you're tracking there with the same pricing model.
+
 8. Module 1 : I built the project module by module using Kiro . I used git to track changes, tested each implementation and reviewed Kiro's suggestions rather than accepting everything blindly.
 
 Module 2: Implemented RAG based on the handbook . In this RAG raw text chunks and user queries are passed through an embedding model to convert them into numerical vectors, which are then stored and matched wrt cosine similarity search in a vector db . 
@@ -78,3 +88,5 @@ Module 3b : Built the guardrails and AI agent using Kiro and langGraph, tested t
 Module 4: implemented decide_claim() in claim_rules.py using Kiro, added checks for meal limits, 30-day deadlines and duplicate claims, ensuring uncertain claims go to a manager. 
 
 Module 5 : implemented secure approval links and manager decision handling in links.py. . making sure the first click is recorded . 
+
+Module 6 : added two evaluation scenarios in evals/scenarios.yaml: a normal meal receipt and a hidden-instruction receipt, used Kiro to implement them and GitHub Actions to automatically run the evals whenever I push changes.
