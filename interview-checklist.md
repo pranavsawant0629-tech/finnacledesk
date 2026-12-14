@@ -73,6 +73,12 @@ Module 5 : HMAC-SHA256 to sign approval links and hmac.compare_digest() to secur
 
 7.Module 1 : Gemini gave real response using 44 input tokens and 38 output tokens making a total of 82 tokens.
 
+Module 2 :One answer used 786 tokens and took 1.36 seconds (0.79s search + 0.57s Gemini).
+Estimated cost was around $0.00007 per answer, making it very inexpensive.
+Module 3a :  One chat request used 744 tokens and took approximately 2 seconds end-to-end (0.96s search + 1.02s Gemini). Estimated cost was around $0.0002 per request.
+Module 3b :  Answers used approximately 1,180–1,882 tokens and took 4–6 seconds end-to-end.
+Estimated cost was around $0.0001–$0.0002. Most of the time and cost comes from the two AI calls.
+Module 4 : Receipt reading used 1,534 tokens and took 1.62 seconds, costing approximately $0.0003–$0.0005. The confirmation and claim decision took 0.01 seconds, used zero tokens and required no AI call.
 
 
 Module 6 : One answer costs under $0.001 (under a tenth of a cent) and takes 1.5 to 17 seconds, with most answers in the 3-4 second range. The desk runs on Google's free tier, so the actual cost is zero up to the quota limit. The LangSmith cost would match these figures if you're tracking there with the same pricing model.
