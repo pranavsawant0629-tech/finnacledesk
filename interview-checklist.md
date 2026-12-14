@@ -48,6 +48,8 @@ Module 3b : MCP tools and an AI agent built using LangGraph. The agent decides w
 
 Module 3b : MCP tools and an AI agent built using LangGraph. The agent decides when to call a tool and when to respond, while keeping the workflow structured and easy to manage. 
 
+Module 5 :  to make unauthorised or repeated claim decisions. Manager approval links are protected using hmac signs, and only the 1st decision is recorded. Any modified or already used link is rejected.
+
 Module 4 : not allowed to make the final claim approval decision. It only reads the receipt, while Python checks the meal limit, deadline and duplicates. Anything uncertain goes to a manager instead of being automatically approved.
 
 4.Module 1 :I used the retry mech in gemini_client.py . the system make max 3 attempts and uses expotential backoff . Incase of all all attempts failure , it gives a geminiapierror instead of crashing 
@@ -61,6 +63,8 @@ Module 3b : I used a LangGraph graph with model and tool nodes connected through
 
 Module 4 : I used a set of `(vendor, date)` pairs to identify duplicate claims. Vendor names are normalised before comparison, making each duplicate check a quick lookup, even when there are many previous claims.
 
+Module 5 : HMAC-SHA256 to sign approval links and hmac.compare_digest() to securely verify signatures ,conditional database UPDATE to ensure that only the 1st manager click is recorded, even if multiple clicks happen at once.
+
 7.Module 1 : Gemini gave real response using 44 input tokens and 38 output tokens making a total of 82 tokens.
 
 8. Module 1 : I built the project module by module using Kiro . I used git to track changes, tested each implementation and reviewed Kiro's suggestions rather than accepting everything blindly.
@@ -72,3 +76,5 @@ Module 3a : built the get_my_expense_claims MCP tool using Kiro. I followed the 
 Module 3b : Built the guardrails and AI agent using Kiro and langGraph, tested the working of tool calls, unauthorised requests were refused and the agent stopped after 4 AI calls.
 
 Module 4: implemented decide_claim() in claim_rules.py using Kiro, added checks for meal limits, 30-day deadlines and duplicate claims, ensuring uncertain claims go to a manager. 
+
+Module 5 : implemented secure approval links and manager decision handling in links.py. . making sure the first click is recorded . 
